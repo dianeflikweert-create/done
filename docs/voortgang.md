@@ -4,12 +4,12 @@
 - Projectdocument en ontwerp: akkoord.
 - CLAUDE.md: akkoord.
 - Bouwplan V1: akkoord op 12 december 2026 (https://claude.ai/artifact/VStESNFuDUoM2ff9vavbjg).
-- Volgende stap: voorstel voor stap 1, basis en inloggen.
+- Stap 1 gebouwd in werkversie claude/stap-1; Diane moet Supabase en Cloudflare nog instellen en testen.
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
 | --- | --- | --- |
-| 1 | Basis en inloggen: app online, inloggen met link per mail, alleen uitgenodigde collega's | Nog niet begonnen |
+| 1 | Basis en inloggen: app online, inloggen met link per mail, alleen uitgenodigde collega's | Gebouwd, nog niet getest door Diane |
 | 2 | Projecten en thema's: scherm Projecten, toevoegen, archiveren | Nog niet begonnen |
 | 3 | Acties in lijsten: Mijn acties, projectscherm, invoerbalk, status met één tik, afvinken met ongedaan maken | Nog niet begonnen |
 | 4 | Actiescherm: alle velden, trekker en betrokkenen, reacties, doorgeven, gezien, geschiedenis, verwijderen en terugzetten | Nog niet begonnen |
@@ -25,7 +25,19 @@
 - 12 dec 2026: Diane werkt in een cloudsessie. Claude commit en pusht na haar akkoord naar een werkversie; Diane zet die via een pull request in main.
 - 12 dec 2026: weekoverzicht telt weken van maandag tot en met zondag, gewone weeknummers.
 
+- 12 dec 2026: inloggen kan met de link of met de code uit dezelfde mail. De code is nodig in de app op het beginscherm van een iPhone, omdat die los staat van Safari.
+- 12 dec 2026: lettertype Inter staat in de app zelf, niet bij Google Fonts, zodat er geen gegevens naar Google gaan.
+- 12 dec 2026: alleen uitgenodigde accounts komen in de tabel Collega's. Aanmelden staat in Supabase uit.
+
+## Uitgevoerde databasewijzigingen
+| Migratie | Uitgevoerd in Supabase |
+| --- | --- |
+| 0001_collegas.sql | Nog niet |
+
 ## Open punten uit het projectdocument
 - Namen van de twee andere collega's.
 - Echte lijst met doorlopende thema's.
 - Wie bij een overleg de acties vastlegt als Serdar er niet bij is.
+
+## Open punten bouw
+- Vóór stap 6: eigen verzendadres voor inlogmails (Supabase stuurt zonder eigen mailserver alleen naar teamleden, en maar een paar per uur).
