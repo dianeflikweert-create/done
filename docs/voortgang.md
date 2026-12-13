@@ -4,14 +4,15 @@
 - Projectdocument en ontwerp: akkoord.
 - CLAUDE.md: akkoord.
 - Bouwplan V1: akkoord op 12 december 2026 (https://claude.ai/artifact/VStESNFuDUoM2ff9vavbjg).
-- Stap 1 werkt: app online, Diane logt in met de link en ziet Mijn acties. Inloggen vanaf het beginscherm van de iPhone wacht op de eigen mailserver.
+- Stap 1 werkt: app online, Diane logt in met de link en ziet Mijn acties. Sinds 13 dec 2026 ook vanaf het beginscherm van de iPhone, met de code uit de Nederlandse inlogmail via de Gmail-route.
 - Stap 2 werkt (13 dec 2026): Diane heeft op de telefoon in Safari een project en een thema aangemaakt, een naam gewijzigd, gearchiveerd en teruggezet.
-- Bezig: Gmail-route instellen (voorstel akkoord 13 dec 2026), testen met Dianes account, dan Serdar uitnodigen. Daarna stap 3.
+- Gmail-route werkt (13 dec 2026): Supabase mailt via Gmail met de Nederlandse sjablonen voor inloggen en uitnodigen. Getest met Dianes account.
+- Bezig: Serdar uitnodigen. Daarna de mislukte bouw bij Cloudflare oplossen, dan stap 3.
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
 | --- | --- | --- |
-| 1 | Basis en inloggen: app online, inloggen met link per mail, alleen uitgenodigde collega's | Werkt (13 dec 2026), behalve inloggen vanaf beginscherm |
+| 1 | Basis en inloggen: app online, inloggen met link per mail, alleen uitgenodigde collega's | Werkt (13 dec 2026) |
 | 2 | Projecten en thema's: scherm Projecten, toevoegen, naam wijzigen, archiveren | Werkt (13 dec 2026) |
 | 3 | Acties in lijsten: Mijn acties, projectscherm, invoerbalk, status met één tik, afvinken met ongedaan maken | Nog niet begonnen |
 | 4 | Actiescherm: alle velden, trekker en betrokkenen, reacties, doorgeven, gezien, geschiedenis, verwijderen en terugzetten | Nog niet begonnen |
@@ -50,5 +51,6 @@
 - Wie bij een overleg de acties vastlegt als Serdar er niet bij is.
 
 ## Open punten bouw
-- Zodra de Medlabs-adressen werken: eigen mailserver (SMTP) voor inlogmails, via Brevo met DNS-regels op het eigen domein. Zonder eigen server stuurt Supabase alleen naar teamleden, maar een paar per uur, en kunnen de mailteksten niet aangepast worden. Tot die tijd is de inlogmail Engels en zonder code, dus inloggen vanaf het beginscherm van een iPhone werkt nog niet.
+- Zodra de Medlabs-adressen werken: Gmail-route vervangen door Brevo met DNS-regels op het eigen domein. Daarna het app-wachtwoord "Supabase Done" in Dianes Google-account verwijderen.
+- De bouw van pull request #6 is bij Cloudflare mislukt (na 3 min 20 s). Online staat nog de versie van pull request #5. Het verschil is alleen voortgang.md, en lokaal bouwt de app zonder fouten. Uitzoeken vóór stap 3.
 - Stap 4: de geschiedenis legt ook naamswijzigingen en archiveren van projecten vast (besluit Diane 13 dec 2026). Tot dan zijn naamswijzigingen niet terug te zien.
