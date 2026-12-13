@@ -50,6 +50,6 @@ V1 bevat wat het projectdocument onder V1 noemt. Meldingen (V2) en acties laten 
 
 ## Stack
 - Webapp die je op het beginscherm van de telefoon zet, gebouwd met React en Vite.
-- Supabase (gratis niveau, regio Frankfurt) voor database, inloggen met een link per mail en RLS. Collega's worden in V1 uitgenodigd via het beheerscherm van Supabase.
-- Hosting: Cloudflare Pages (gratis), gekoppeld aan de GitHub-repository done.
+- Supabase (gratis niveau, regio Ierland, eu-west-1) voor database, inloggen met een link per mail en RLS. Collega's worden in V1 uitgenodigd via het beheerscherm van Supabase.
+- Hosting: Cloudflare Workers met statische bestanden (gratis), gekoppeld aan de GitHub-repository done. Instellingen in wrangler.jsonc. Cloudflare heeft Pages hierin opgenomen.
 - Bouwplan: "Done: bouwplan V1", https://claude.ai/artifact/VStESNFuDUoM2ff9vavbjg
