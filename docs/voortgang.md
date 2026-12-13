@@ -4,12 +4,13 @@
 - Projectdocument en ontwerp: akkoord.
 - CLAUDE.md: akkoord.
 - Bouwplan V1: akkoord op 12 december 2026 (https://claude.ai/artifact/VStESNFuDUoM2ff9vavbjg).
-- Stap 1 gebouwd in werkversie claude/stap-1; Diane moet Supabase en Cloudflare nog instellen en testen.
+- Stap 1 werkt: app online, Diane logt in met de link en ziet Mijn acties. Inloggen vanaf het beginscherm van de iPhone wacht op de eigen mailserver.
+- Volgende stap: voorstel voor de eigen mailserver (SMTP).
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
 | --- | --- | --- |
-| 1 | Basis en inloggen: app online, inloggen met link per mail, alleen uitgenodigde collega's | Gebouwd, nog niet getest door Diane |
+| 1 | Basis en inloggen: app online, inloggen met link per mail, alleen uitgenodigde collega's | Werkt (13 dec 2026), behalve inloggen vanaf beginscherm |
 | 2 | Projecten en thema's: scherm Projecten, toevoegen, archiveren | Nog niet begonnen |
 | 3 | Acties in lijsten: Mijn acties, projectscherm, invoerbalk, status met één tik, afvinken met ongedaan maken | Nog niet begonnen |
 | 4 | Actiescherm: alle velden, trekker en betrokkenen, reacties, doorgeven, gezien, geschiedenis, verwijderen en terugzetten | Nog niet begonnen |
@@ -28,11 +29,14 @@
 - 12 dec 2026: inloggen kan met de link of met de code uit dezelfde mail. De code is nodig in de app op het beginscherm van een iPhone, omdat die los staat van Safari.
 - 12 dec 2026: lettertype Inter staat in de app zelf, niet bij Google Fonts, zodat er geen gegevens naar Google gaan.
 - 12 dec 2026: alleen uitgenodigde accounts komen in de tabel Collega's. Aanmelden staat in Supabase uit.
+- 13 dec 2026: Supabase vult invited_at pas na het aanmaken van een account in. De trigger kijkt daarom ook naar die wijziging (migratie 0002).
+- 13 dec 2026: app online op https://done.dianeflikweert.workers.dev (Cloudflare). De Supabase-sleutels staan als bouwvariabelen in Cloudflare.
 
 ## Uitgevoerde databasewijzigingen
 | Migratie | Uitgevoerd in Supabase |
 | --- | --- |
 | 0001_collegas.sql | Ja, 12 dec 2026 (project Done, eu-west-1) |
+| 0002_uitnodiging_trigger.sql | Ja, 13 dec 2026 |
 
 ## Open punten uit het projectdocument
 - Namen van de twee andere collega's.
