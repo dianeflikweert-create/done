@@ -85,3 +85,41 @@ a:hover { color: var(--groen-donker); }
 .tab-balk { width: 32px; height: 4px; border-radius: 2px; background: transparent; }
 .tab[aria-current='page'] .tab-balk { background: var(--groen); }
 .tab-telling { font-size: 13px; font-weight: 500; color: var(--tekst-zacht); }
+
+/* Projecten */
+.terug {
+  width: 44px; height: 44px; margin-left: -10px; border: 0; background: transparent; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--tekst);
+}
+.blok-kop { margin: 8px 0 0; font-size: 15px; font-weight: 600; letter-spacing: 0.06em; color: var(--tekst-zacht); }
+.blok-kop-ruim { margin-top: 16px; }
+.project-rij {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; width: 100%; text-align: left;
+  background: #fff; border: 1px solid var(--lijn); border-radius: 12px; padding: 10px 14px; cursor: pointer; color: var(--tekst);
+}
+.project-naam { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.project-telling { font-size: 15px; color: var(--tekst-zacht); }
+.nieuw-rij { display: flex; gap: 8px; }
+.nieuw-veld {
+  flex: 1; min-width: 0; height: 44px; border: 1px dashed #B9C1BD; border-radius: 10px; padding: 0 12px;
+  font-size: 17px; background: transparent; color: var(--tekst);
+}
+.nieuw-veld:focus { outline: 2px solid var(--groen); outline-offset: 1px; border-style: solid; }
+.knop-zacht {
+  height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #E3EFEC; color: var(--groen);
+  font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.knop-zacht:disabled { opacity: 0.6; }
+.knop-wit {
+  height: 48px; border: 1px solid var(--rand); border-radius: 10px; background: #fff; color: var(--tekst);
+  font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.knoppen { display: flex; gap: 8px; }
+.knoppen > * { flex: 1; }
+.archief { margin-top: 16px; }
+.archief summary {
+  min-height: 44px; display: flex; align-items: center; cursor: pointer;
+  font-size: 15px; font-weight: 600; letter-spacing: 0.06em; color: var(--tekst-zacht);
+}
+.archief-lijst { display: flex; flex-direction: column; gap: 10px; }
+.project-beheer { display: flex; flex-direction: column; gap: 8px; }

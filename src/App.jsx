@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase, configured } from './supabase.js';
+import { ProjectenLijst, ProjectScherm, useProjecten } from './Projecten.jsx';
 
 export default function App() {
   const [sessie, setSessie] = useState(undefined);
@@ -147,17 +148,13 @@ function foutTekst(error) {
   return 'Het versturen lukte niet. Probeer het later opnieuw.';
 }
 
-const TABS = [
-  { id: 'mijn', label: 'Mijn acties', telling: '0 open' },
-  { id: 'projecten', label: 'Projecten', telling: '0 totaal' },
-  { id: 'week', label: 'Weekoverzicht', telling: '0 open' },
-];
-
 function Ingelogd({ sessie }) {
   const [tab, setTab] = useState('mijn');
+  const [projectId, setProjectId] = useState(null);
   const [collega, setCollega] = useState(undefined);
   const [laadFout, setLaadFout] = useState(false);
   const [poging, setPoging] = useState(0);
+  const { projecten, laadFout: projectFout, laad: laadProjecten } = useProjecten();
 
   useEffect(() => {
     setLaadFout(false);
@@ -190,22 +187,55 @@ function Ingelogd({ sessie }) {
       <main className="login">
         <div className="merk">MEDLABS</div>
         <h1>Done</h1>
-        <p className="uitleg">Je bent ingelogd, maar je staat nog niet in de lijst met collega's. Vraag Diane om je toe te voegen.</p>
+        <p className="uitleg">Je bent ingelogd, maar je hebt geen toegang tot Done. Vraag Diane om je toe te voegen.</p>
         <button className="knop-tekst" onClick={() => supabase.auth.signOut()}>Inloggen met een ander e-mailadres</button>
       </main>
     );
   }
 
   const naam = collega.naam || collega.email;
-  const kop = {
-    mijn: { titel: 'Mijn acties', sub: '0 open', leeg: 'Je hebt geen openstaande acties.' },
-    projecten: { titel: 'Projecten', sub: "Tijdelijke projecten en doorlopende thema's", leeg: 'Er zijn nog geen projecten.' },
-    week: { titel: 'Weekoverzicht', sub: `Week ${weeknummer(new Date())} · alles wat openstaat, per persoon`, leeg: 'Er staat niets open.' },
-  }[tab];
+  const project = projectId && projecten ? projecten.find((p) => p.id === projectId) : null;
+  const lopend = projecten ? projecten.filter((p) => !p.gearchiveerd).length : 0;
+
+  function kiesTab(id) {
+    setTab(id);
+    setProjectId(null);
+    if (id === 'projecten') laadProjecten();
+  }
+
+  let kop;
+  let inhoud;
+  if (project) {
+    const soort = project.soort === 'doorlopend' ? 'Doorlopend thema' : 'Tijdelijk project';
+    kop = { titel: project.naam, sub: project.gearchiveerd ? `${soort} · gearchiveerd` : `${soort} · 0 open` };
+    inhoud = <ProjectScherm key={project.id} project={project} laad={laadProjecten} />;
+  } else if (tab === 'projecten') {
+    kop = { titel: 'Projecten', sub: "Tijdelijke projecten en doorlopende thema's" };
+    inhoud = <ProjectenLijst projecten={projecten} laadFout={projectFout} laad={laadProjecten} open={setProjectId} />;
+  } else if (tab === 'week') {
+    kop = { titel: 'Weekoverzicht', sub: `Week ${weeknummer(new Date())} · alles wat openstaat, per persoon` };
+    inhoud = <p className="leeg">Er staat niets open.</p>;
+  } else {
+    kop = { titel: 'Mijn acties', sub: '0 open' };
+    inhoud = <p className="leeg">Je hebt geen openstaande acties.</p>;
+  }
+
+  const tabs = [
+    { id: 'mijn', label: 'Mijn acties', telling: '0 open' },
+    { id: 'projecten', label: 'Projecten', telling: projecten ? `${lopend} totaal` : '' },
+    { id: 'week', label: 'Weekoverzicht', telling: '0 open' },
+  ];
 
   return (
     <>
       <header className="kop">
+        {project && (
+          <button className="terug" aria-label="Terug" onClick={() => setProjectId(null)}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+        )}
         <div className="kop-tekst">
           <h1>{kop.titel}</h1>
           <div className="kop-sub">{kop.sub}</div>
@@ -214,12 +244,10 @@ function Ingelogd({ sessie }) {
           {naam.charAt(0).toUpperCase()}
         </div>
       </header>
-      <main className="inhoud">
-        <p className="leeg">{kop.leeg}</p>
-      </main>
+      <main className="inhoud">{inhoud}</main>
       <nav className="tabs" aria-label="Schermen">
-        {TABS.map((t) => (
-          <button key={t.id} className="tab" aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+        {tabs.map((t) => (
+          <button key={t.id} className="tab" aria-current={tab === t.id ? 'page' : undefined} onClick={() => kiesTab(t.id)}>
             <span className="tab-balk" />
             {t.label}
             <span className="tab-telling">{t.telling}</span>
