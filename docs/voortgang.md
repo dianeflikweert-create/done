@@ -17,8 +17,8 @@
 | 6 | Team erbij: toets aan de ontwerpregels, collega's uitnodigen, echte thema's | Nog niet begonnen |
 
 ## Besluiten
-- 12 dec 2026: hosting op Cloudflare Pages, gratis. Zakelijk gebruik nalezen in de voorwaarden bij het aanmelden.
-- 12 dec 2026: Supabase op het gratis niveau, regio Frankfurt. Een gepauzeerd project moet binnen 90 dagen hersteld worden. Er zijn geen automatische back-ups.
+- 12 dec 2026: hosting op Cloudflare, gratis. Cloudflare biedt dit nu aan als Workers met statische bestanden in plaats van Pages; zelfde dienst en voorwaarden voor Done. Zakelijk gebruik nalezen in de voorwaarden bij het aanmelden.
+- 12 dec 2026: Supabase op het gratis niveau, regio Ierland (eu-west-1), binnen de EU. Frankfurt was gepland; Ierland is net zo goed voor de AVG. Een gepauzeerd project moet binnen 90 dagen hersteld worden. Er zijn geen automatische back-ups.
 - 12 dec 2026: collega's uitnodigen en verwijderen in V1 via het beheerscherm van Supabase, niet in de app.
 - 12 dec 2026: een verwijderde actie wordt gemarkeerd, niet gewist.
 - 12 dec 2026: de database legt de geschiedenis zelf vast bij elke wijziging; niemand kan die aanpassen.
@@ -32,7 +32,7 @@
 ## Uitgevoerde databasewijzigingen
 | Migratie | Uitgevoerd in Supabase |
 | --- | --- |
-| 0001_collegas.sql | Nog niet |
+| 0001_collegas.sql | Ja, 12 dec 2026 (project Done, eu-west-1) |
 
 ## Open punten uit het projectdocument
 - Namen van de twee andere collega's.
@@ -40,4 +40,4 @@
 - Wie bij een overleg de acties vastlegt als Serdar er niet bij is.
 
 ## Open punten bouw
-- Vóór stap 6: eigen verzendadres voor inlogmails (Supabase stuurt zonder eigen mailserver alleen naar teamleden, en maar een paar per uur).
+- Direct na stap 1: eigen mailserver (SMTP) voor inlogmails. Zonder eigen server stuurt Supabase alleen naar teamleden, maar een paar per uur, en kunnen de mailteksten niet aangepast worden. Tot die tijd is de inlogmail Engels en zonder code, dus inloggen vanaf het beginscherm van een iPhone werkt nog niet.

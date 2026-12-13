@@ -1,0 +1,10 @@
+{
+  // Instellingen voor Cloudflare: de app is een map met bestanden (dist),
+  // en elk adres binnen de app toont index.html.
+  "name": "done",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
