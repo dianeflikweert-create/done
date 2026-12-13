@@ -6,7 +6,7 @@
 - Bouwplan V1: akkoord op 12 december 2026 (https://claude.ai/artifact/VStESNFuDUoM2ff9vavbjg).
 - Stap 1 werkt: app online, Diane logt in met de link en ziet Mijn acties. Inloggen vanaf het beginscherm van de iPhone wacht op de eigen mailserver.
 - Stap 2 werkt (13 dec 2026): Diane heeft op de telefoon in Safari een project en een thema aangemaakt, een naam gewijzigd, gearchiveerd en teruggezet.
-- Daarna: Serdar toegang geven via de tijdelijke Gmail-route, dan stap 3.
+- Bezig: Gmail-route instellen (voorstel akkoord 13 dec 2026), testen met Dianes account, dan Serdar uitnodigen. Daarna stap 3.
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
@@ -34,6 +34,7 @@
 - 13 dec 2026: Supabase vult invited_at pas na het aanmaken van een account in. De trigger kijkt daarom ook naar die wijziging (migratie 0002).
 - 13 dec 2026: app online op https://done.dianeflikweert.workers.dev (Cloudflare). De Supabase-sleutels staan als bouwvariabelen in Cloudflare.
 - 13 dec 2026: mailserver wacht tot de Medlabs-adressen werken. Eerst stap 2, daarna krijgt Serdar toegang via een tijdelijke mailroute over Gmail.
+- 13 dec 2026: tijdelijke mailroute via Dianes eigen Gmail-account, met een app-wachtwoord dat alleen in Supabase staat. Dat wachtwoord geeft toegang tot haar hele mailbox; intrekken zodra Brevo werkt. Uitzondering op de regel dat gegevens alleen naar Supabase en de hosting gaan: mailadressen en inlogcodes gaan zo langs Google. Vervalt zodra Brevo met het eigen domein werkt.
 - 13 dec 2026: projecten kunnen een andere naam krijgen. Iedereen kan projecten toevoegen, hernoemen en archiveren; verwijderen kan niemand. Doorlopende thema's zijn niet te archiveren. Lopende projecten hebben elk een eigen naam. De lijst staat op alfabet.
 
 ## Uitgevoerde databasewijzigingen
