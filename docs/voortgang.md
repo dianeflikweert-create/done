@@ -5,14 +5,14 @@
 - CLAUDE.md: akkoord.
 - Bouwplan V1: akkoord op 12 december 2026 (https://claude.ai/artifact/VStESNFuDUoM2ff9vavbjg).
 - Stap 1 werkt: app online, Diane logt in met de link en ziet Mijn acties. Inloggen vanaf het beginscherm van de iPhone wacht op de eigen mailserver.
-- Stap 2 gebouwd: scherm Projecten, toevoegen, naam wijzigen, archiveren en terugzetten. Wacht op migratie 0003 en de test op de telefoon.
+- Stap 2 werkt (13 dec 2026): Diane heeft op de telefoon in Safari een project en een thema aangemaakt, een naam gewijzigd, gearchiveerd en teruggezet.
 - Daarna: Serdar toegang geven via de tijdelijke Gmail-route, dan stap 3.
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
 | --- | --- | --- |
 | 1 | Basis en inloggen: app online, inloggen met link per mail, alleen uitgenodigde collega's | Werkt (13 dec 2026), behalve inloggen vanaf beginscherm |
-| 2 | Projecten en thema's: scherm Projecten, toevoegen, naam wijzigen, archiveren | Gebouwd, test volgt |
+| 2 | Projecten en thema's: scherm Projecten, toevoegen, naam wijzigen, archiveren | Werkt (13 dec 2026) |
 | 3 | Acties in lijsten: Mijn acties, projectscherm, invoerbalk, status met één tik, afvinken met ongedaan maken | Nog niet begonnen |
 | 4 | Actiescherm: alle velden, trekker en betrokkenen, reacties, doorgeven, gezien, geschiedenis, verwijderen en terugzetten | Nog niet begonnen |
 | 5 | Weekoverzicht per persoon | Nog niet begonnen |
@@ -41,7 +41,7 @@
 | --- | --- |
 | 0001_collegas.sql | Ja, 12 dec 2026 (project Done, eu-west-1) |
 | 0002_uitnodiging_trigger.sql | Ja, 13 dec 2026 |
-| 0003_projecten.sql | Nog niet |
+| 0003_projecten.sql | Ja, 13 dec 2026 |
 
 ## Open punten uit het projectdocument
 - Namen van de twee andere collega's.
@@ -50,4 +50,4 @@
 
 ## Open punten bouw
 - Zodra de Medlabs-adressen werken: eigen mailserver (SMTP) voor inlogmails, via Brevo met DNS-regels op het eigen domein. Zonder eigen server stuurt Supabase alleen naar teamleden, maar een paar per uur, en kunnen de mailteksten niet aangepast worden. Tot die tijd is de inlogmail Engels en zonder code, dus inloggen vanaf het beginscherm van een iPhone werkt nog niet.
-- Naamswijzigingen van projecten worden nog niet vastgelegd. Meenemen bij de geschiedenis in stap 4 (keuze voor Diane).
+- Stap 4: de geschiedenis legt ook naamswijzigingen en archiveren van projecten vast (besluit Diane 13 dec 2026). Tot dan zijn naamswijzigingen niet terug te zien.
