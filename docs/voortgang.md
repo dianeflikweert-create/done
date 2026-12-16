@@ -9,7 +9,7 @@
 - Gmail-route werkt (13 dec 2026): Supabase mailt via Gmail met de Nederlandse sjablonen voor inloggen en uitnodigen. Getest met Dianes account.
 - Serdar uitgenodigd (13 dec 2026), uitnodiging ontvangen.
 - Mislukte bouw bij Cloudflare opgelost (16 dec 2026): op 13 dec een toevallige storing in de buffer van Cloudflare; de rode kruisen bij werkversies kwamen van de voorbeeldversies.
-- Bezig: stap 3 (voorstel akkoord 16 dec 2026). Code en migratie 0004 klaar, nog niet uitgevoerd en nog niet getest op de telefoon.
+- Bezig: stap 3 (voorstel akkoord 16 dec 2026). Code klaar, migratie 0004 en testdata uitgevoerd op 16 dec 2026 (8 testacties voor Diane, 3 voor Serdar). Test op de telefoon volgt na het samenvoegen in main.
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
@@ -46,6 +46,7 @@
 - 16 dec 2026: oranje betekent een deadline in deze week, tot en met zondag. Het ontwerp telde zeven dagen vooruit.
 - 16 dec 2026: in de invoerbalk kun je op de projectnaam tikken om een ander project te kiezen. Afwijking van het ontwerp, omdat er tot stap 4 geen andere plek is om het project te kiezen.
 - 16 dec 2026: de lijst met afgeronde acties onder Mijn acties blijft kort (wat, klaar op, project, knop Terugzetten), zoals in het ontwerp. Bewuste uitzondering op ontwerpregel 4.
+- 16 dec 2026: de SQL-editor van Supabase leest een blok met do $$ en select ... into verkeerd en zet er eigen regels in. Scripts voor Diane daarom zonder zo'n blok. Google Translate vertaalt in de editor ook de code op het scherm; dat verandert niet wat er wordt uitgevoerd.
 - 16 dec 2026: wacht op iemand anders kies je uit de collega's. Een nieuwe actie staat standaard op eigen; daarna onthoudt de telefoon je laatste keuze.
 
 ## Uitgevoerde databasewijzigingen
@@ -54,7 +55,7 @@
 | 0001_collegas.sql | Ja, 12 dec 2026 (project Done, eu-west-1) |
 | 0002_uitnodiging_trigger.sql | Ja, 13 dec 2026 |
 | 0003_projecten.sql | Ja, 13 dec 2026 |
-| 0004_acties.sql | Nog niet |
+| 0004_acties.sql | Ja, 16 dec 2026 |
 
 ## Open punten uit het projectdocument
 - Namen van de twee andere collega's.
