@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, configured } from './supabase.js';
 import { ProjectenLijst, ProjectScherm, useProjecten } from './Projecten.jsx';
+import { Invoerbalk, Melding, MijnActies, ProjectActies, isOpen, isTeLaat, useActies, useMelding } from './Acties.jsx';
 
 export default function App() {
   const [sessie, setSessie] = useState(undefined);
@@ -155,6 +156,8 @@ function Ingelogd({ sessie }) {
   const [laadFout, setLaadFout] = useState(false);
   const [poging, setPoging] = useState(0);
   const { projecten, laadFout: projectFout, laad: laadProjecten } = useProjecten();
+  const { acties, collegas, laadFout: actieFout, laad: laadActies, wijzig, voegToe } = useActies();
+  const [melding, toonMelding] = useMelding();
 
   useEffect(() => {
     setLaadFout(false);
@@ -196,34 +199,73 @@ function Ingelogd({ sessie }) {
   const naam = collega.naam || collega.email;
   const project = projectId && projecten ? projecten.find((p) => p.id === projectId) : null;
   const lopend = projecten ? projecten.filter((p) => !p.gearchiveerd).length : 0;
+  const ik = sessie.user.id;
+  const openActies = acties ? acties.filter(isOpen) : [];
+  const mijnOpen = openActies.filter((a) => a.trekker === ik).length;
+  const ctx = acties && projecten ? { acties, collegas, projecten, wijzig, voegToe, melding: toonMelding } : null;
+
+  function telling(id) {
+    const inProject = openActies.filter((a) => a.project_id === id);
+    return { bekend: Boolean(acties), open: inProject.length, laat: inProject.filter(isTeLaat).length };
+  }
 
   function kiesTab(id) {
     setTab(id);
     setProjectId(null);
+    laadActies();
     if (id === 'projecten') laadProjecten();
   }
+
+  function openProject(id) {
+    setProjectId(id);
+    laadActies();
+  }
+
+  // Zonder acties of projecten kan Done de lijsten niet tonen.
+  const lijstFout = (actieFout || projectFout) && (
+    <>
+      <p className="leeg">Done kan de acties nu niet ophalen. Controleer je internetverbinding.</p>
+      <button
+        className="knop"
+        onClick={() => {
+          laadActies();
+          laadProjecten();
+        }}
+      >
+        Opnieuw proberen
+      </button>
+    </>
+  );
+  const lijst = (inhoudLijst) => lijstFout || (ctx ? inhoudLijst() : <p className="leeg">Even geduld…</p>);
 
   let kop;
   let inhoud;
   if (project) {
     const soort = project.soort === 'doorlopend' ? 'Doorlopend thema' : 'Tijdelijk project';
-    kop = { titel: project.naam, sub: project.gearchiveerd ? `${soort} · gearchiveerd` : `${soort} · 0 open` };
-    inhoud = <ProjectScherm key={project.id} project={project} laad={laadProjecten} />;
+    kop = {
+      titel: project.naam,
+      sub: project.gearchiveerd ? `${soort} · gearchiveerd` : acties ? `${soort} · ${telling(project.id).open} open` : soort,
+    };
+    inhoud = (
+      <ProjectScherm key={project.id} project={project} laad={laadProjecten}>
+        {lijst(() => <ProjectActies ctx={ctx} project={project} />)}
+      </ProjectScherm>
+    );
   } else if (tab === 'projecten') {
     kop = { titel: 'Projecten', sub: "Tijdelijke projecten en doorlopende thema's" };
-    inhoud = <ProjectenLijst projecten={projecten} laadFout={projectFout} laad={laadProjecten} open={setProjectId} />;
+    inhoud = <ProjectenLijst projecten={projecten} laadFout={projectFout} laad={laadProjecten} open={openProject} telling={telling} />;
   } else if (tab === 'week') {
     kop = { titel: 'Weekoverzicht', sub: `Week ${weeknummer(new Date())} · alles wat openstaat, per persoon` };
-    inhoud = <p className="leeg">Er staat niets open.</p>;
+    inhoud = <p className="leeg">Het weekoverzicht komt in een volgende versie van Done.</p>;
   } else {
-    kop = { titel: 'Mijn acties', sub: '0 open' };
-    inhoud = <p className="leeg">Je hebt geen openstaande acties.</p>;
+    kop = { titel: 'Mijn acties', sub: acties ? `${mijnOpen} open` : '' };
+    inhoud = lijst(() => <MijnActies ctx={ctx} ik={ik} />);
   }
 
   const tabs = [
-    { id: 'mijn', label: 'Mijn acties', telling: '0 open' },
+    { id: 'mijn', label: 'Mijn acties', telling: acties ? `${mijnOpen} open` : '' },
     { id: 'projecten', label: 'Projecten', telling: projecten ? `${lopend} totaal` : '' },
-    { id: 'week', label: 'Weekoverzicht', telling: '0 open' },
+    { id: 'week', label: 'Weekoverzicht', telling: acties ? `${openActies.length} open` : '' },
   ];
 
   return (
@@ -245,6 +287,10 @@ function Ingelogd({ sessie }) {
         </div>
       </header>
       <main className="inhoud">{inhoud}</main>
+      <div className="onder">
+        <Melding melding={melding} />
+        {ctx && !(project && project.gearchiveerd) && <Invoerbalk ctx={ctx} ik={ik} huidigProject={project} />}
+      </div>
       <nav className="tabs" aria-label="Schermen">
         {tabs.map((t) => (
           <button key={t.id} className="tab" aria-current={tab === t.id ? 'page' : undefined} onClick={() => kiesTab(t.id)}>
