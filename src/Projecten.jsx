@@ -39,7 +39,7 @@ function datumTekst(iso) {
   return new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export function ProjectenLijst({ projecten, laadFout, laad, open }) {
+export function ProjectenLijst({ projecten, laadFout, laad, open, telling }) {
   if (laadFout) {
     return (
       <>
@@ -57,13 +57,13 @@ export function ProjectenLijst({ projecten, laadFout, laad, open }) {
     <>
       <h2 className="blok-kop">TIJDELIJKE PROJECTEN</h2>
       {lopend.filter((p) => p.soort === 'tijdelijk').map((p) => (
-        <ProjectRij key={p.id} project={p} open={open} />
+        <ProjectRij key={p.id} project={p} open={open} telling={telling} />
       ))}
       <NieuwProject soort="tijdelijk" label="Nieuw tijdelijk project" laad={laad} />
 
       <h2 className="blok-kop blok-kop-ruim">DOORLOPENDE THEMA'S</h2>
       {lopend.filter((p) => p.soort === 'doorlopend').map((p) => (
-        <ProjectRij key={p.id} project={p} open={open} />
+        <ProjectRij key={p.id} project={p} open={open} telling={telling} />
       ))}
       <NieuwProject soort="doorlopend" label="Nieuw doorlopend thema" laad={laad} />
 
@@ -72,7 +72,7 @@ export function ProjectenLijst({ projecten, laadFout, laad, open }) {
           <summary>Gearchiveerd · {archief.length}</summary>
           <div className="archief-lijst">
             {archief.map((p) => (
-              <ProjectRij key={p.id} project={p} open={open} />
+              <ProjectRij key={p.id} project={p} open={open} telling={telling} />
             ))}
           </div>
         </details>
@@ -81,13 +81,15 @@ export function ProjectenLijst({ projecten, laadFout, laad, open }) {
   );
 }
 
-function ProjectRij({ project, open }) {
+function ProjectRij({ project, open, telling }) {
+  const t = telling(project.id);
   return (
     <button className="project-rij" onClick={() => open(project.id)}>
       <span className="project-naam">{project.naam}</span>
       <span className="project-telling">
-        {project.gearchiveerd ? `gearchiveerd ${datumTekst(project.gearchiveerd_op)}` : '0 open'}
+        {project.gearchiveerd ? `gearchiveerd ${datumTekst(project.gearchiveerd_op)}` : t.bekend ? `${t.open} open` : ''}
       </span>
+      {!project.gearchiveerd && t.laat > 0 && <span className="project-laat">{t.laat} te laat</span>}
     </button>
   );
 }
@@ -137,7 +139,7 @@ function NieuwProject({ soort, label, laad }) {
   );
 }
 
-export function ProjectScherm({ project, laad }) {
+export function ProjectScherm({ project, laad, children }) {
   const [modus, setModus] = useState('');
   const [naam, setNaam] = useState(project.naam);
   const [bezig, setBezig] = useState(false);
@@ -170,7 +172,7 @@ export function ProjectScherm({ project, laad }) {
 
   return (
     <>
-      <p className="leeg">Nog geen acties in dit {project.soort === 'doorlopend' ? 'thema' : 'project'}.</p>
+      {children}
 
       <div className="project-beheer">
         {modus === 'naam' ? (

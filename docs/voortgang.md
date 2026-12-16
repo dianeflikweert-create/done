@@ -9,14 +9,14 @@
 - Gmail-route werkt (13 dec 2026): Supabase mailt via Gmail met de Nederlandse sjablonen voor inloggen en uitnodigen. Getest met Dianes account.
 - Serdar uitgenodigd (13 dec 2026), uitnodiging ontvangen.
 - Mislukte bouw bij Cloudflare opgelost (16 dec 2026): op 13 dec een toevallige storing in de buffer van Cloudflare; de rode kruisen bij werkversies kwamen van de voorbeeldversies.
-- Volgende: voorstel voor stap 3.
+- Bezig: stap 3 (voorstel akkoord 16 dec 2026). Code en migratie 0004 klaar, nog niet uitgevoerd en nog niet getest op de telefoon.
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
 | --- | --- | --- |
 | 1 | Basis en inloggen: app online, inloggen met link per mail, alleen uitgenodigde collega's | Werkt (13 dec 2026) |
 | 2 | Projecten en thema's: scherm Projecten, toevoegen, naam wijzigen, archiveren | Werkt (13 dec 2026) |
-| 3 | Acties in lijsten: Mijn acties, projectscherm, invoerbalk, status met één tik, afvinken met ongedaan maken | Nog niet begonnen |
+| 3 | Acties in lijsten: Mijn acties, projectscherm, invoerbalk, status met één tik, afvinken met ongedaan maken | Gebouwd, wacht op migratie 0004 en test |
 | 4 | Actiescherm: alle velden, trekker en betrokkenen, reacties, doorgeven, gezien, geschiedenis, verwijderen en terugzetten | Nog niet begonnen |
 | 5 | Weekoverzicht per persoon | Nog niet begonnen |
 | 6 | Team erbij: toets aan de ontwerpregels, collega's uitnodigen, echte thema's | Nog niet begonnen |
@@ -40,6 +40,13 @@
 - 13 dec 2026: tijdelijke mailroute via Dianes eigen Gmail-account, met een app-wachtwoord dat alleen in Supabase staat. Dat wachtwoord geeft toegang tot haar hele mailbox; intrekken zodra Brevo werkt. Uitzondering op de regel dat gegevens alleen naar Supabase en de hosting gaan: mailadressen en inlogcodes gaan zo langs Google. Vervalt zodra Brevo met het eigen domein werkt.
 - 16 dec 2026: voorbeeldversies (previews) van werkversies staan uit in Cloudflare. Alleen main komt online; Diane test na het samenvoegen.
 - 13 dec 2026: projecten kunnen een andere naam krijgen. Iedereen kan projecten toevoegen, hernoemen en archiveren; verwijderen kan niemand. Doorlopende thema's zijn niet te archiveren. Lopende projecten hebben elk een eigen naam. De lijst staat op alfabet.
+- 16 dec 2026: iedereen mag de status van elke actie wijzigen, ook op klaar zetten. Wijkt af van het projectdocument (alleen trekker en uitzetter), omdat het weekoverzicht anders vastloopt. De geschiedenis legt vast wie het deed.
+- 16 dec 2026: de geschiedenis loopt vanaf stap 3 mee (migratie 0004). Op het scherm komt ze in stap 4.
+- 16 dec 2026: de tabel Acties heeft vanaf migratie 0004 alle velden uit het bouwplan. Betrokkenen en reacties volgen in stap 4.
+- 16 dec 2026: oranje betekent een deadline in deze week, tot en met zondag. Het ontwerp telde zeven dagen vooruit.
+- 16 dec 2026: in de invoerbalk kun je op de projectnaam tikken om een ander project te kiezen. Afwijking van het ontwerp, omdat er tot stap 4 geen andere plek is om het project te kiezen.
+- 16 dec 2026: de lijst met afgeronde acties onder Mijn acties blijft kort (wat, klaar op, project, knop Terugzetten), zoals in het ontwerp. Bewuste uitzondering op ontwerpregel 4.
+- 16 dec 2026: wacht op iemand anders kies je uit de collega's. Een nieuwe actie staat standaard op eigen; daarna onthoudt de telefoon je laatste keuze.
 
 ## Uitgevoerde databasewijzigingen
 | Migratie | Uitgevoerd in Supabase |
@@ -47,6 +54,7 @@
 | 0001_collegas.sql | Ja, 12 dec 2026 (project Done, eu-west-1) |
 | 0002_uitnodiging_trigger.sql | Ja, 13 dec 2026 |
 | 0003_projecten.sql | Ja, 13 dec 2026 |
+| 0004_acties.sql | Nog niet |
 
 ## Open punten uit het projectdocument
 - Namen van de twee andere collega's.
@@ -55,4 +63,5 @@
 
 ## Open punten bouw
 - Zodra de Medlabs-adressen werken: Gmail-route vervangen door Brevo met DNS-regels op het eigen domein. Daarna het app-wachtwoord "Supabase Done" in Dianes Google-account verwijderen.
+- Testdata stap 3 (supabase/testdata/stap3_testacties.sql): de projecten met "stap 3" in de naam en hun acties gaan er in stap 6 weer uit. Serdar ziet ze ook zolang ze er staan. Eerst hun geschiedenis wissen, dan de acties.
 - Stap 4: de geschiedenis legt ook naamswijzigingen en archiveren van projecten vast (besluit Diane 13 dec 2026). Tot dan zijn naamswijzigingen niet terug te zien.
