@@ -7,7 +7,8 @@
 - Stap 1 werkt: app online, Diane logt in met de link en ziet Mijn acties. Sinds 13 dec 2026 ook vanaf het beginscherm van de iPhone, met de code uit de Nederlandse inlogmail via de Gmail-route.
 - Stap 2 werkt (13 dec 2026): Diane heeft op de telefoon in Safari een project en een thema aangemaakt, een naam gewijzigd, gearchiveerd en teruggezet.
 - Gmail-route werkt (13 dec 2026): Supabase mailt via Gmail met de Nederlandse sjablonen voor inloggen en uitnodigen. Getest met Dianes account.
-- Bezig: Serdar uitnodigen. Daarna de mislukte bouw bij Cloudflare oplossen, dan stap 3.
+- Serdar uitgenodigd (13 dec 2026), uitnodiging ontvangen.
+- Bezig: de mislukte bouw bij Cloudflare oplossen, dan stap 3.
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
