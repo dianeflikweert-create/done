@@ -14,6 +14,7 @@ Bij twijfel geldt het projectdocument. Wijk je ervan af, meld dat dan eerst.
 - Keuzes leg je voor als genummerde opties, met per optie wat het oplevert en wat het kost, en daaronder "Wat ik zou doen:". Gebruik geen tool met aanklikbare opties. Stel één vraag tegelijk.
 - Een opdracht aan Diane begint met de plek waar ze hem uitvoert (de SQL-editor van Supabase, PowerShell in de projectmap). Daarna volgt precies wat ze doet. Elk commando staat in een eigen codeblok.
 - Houd besluiten en de bouwstatus bij in docs/voortgang.md. Wordt een gesprek lang, sla dan de stand daar op en geef een losse openingszin voor de volgende sessie.
+- Op github.com en in Cloudflare vertaalt Google Translate soms namen in het scherm, zoals main ("voornaamst"), done ("klaar") en Preview ("Voorbeelden"). Noem in een opdracht ook de vertaalde naam die Diane mogelijk ziet.
 
 ## Git
 - Lezen mag je zelf: status, diff, log.

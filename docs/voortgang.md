@@ -8,7 +8,8 @@
 - Stap 2 werkt (13 dec 2026): Diane heeft op de telefoon in Safari een project en een thema aangemaakt, een naam gewijzigd, gearchiveerd en teruggezet.
 - Gmail-route werkt (13 dec 2026): Supabase mailt via Gmail met de Nederlandse sjablonen voor inloggen en uitnodigen. Getest met Dianes account.
 - Serdar uitgenodigd (13 dec 2026), uitnodiging ontvangen.
-- Bezig: de mislukte bouw bij Cloudflare oplossen, dan stap 3.
+- Mislukte bouw bij Cloudflare opgelost (16 dec 2026): op 13 dec een toevallige storing in de buffer van Cloudflare; de rode kruisen bij werkversies kwamen van de voorbeeldversies.
+- Volgende: voorstel voor stap 3.
 
 ## Bouwstappen V1
 | Stap | Inhoud | Status |
@@ -37,6 +38,7 @@
 - 13 dec 2026: app online op https://done.dianeflikweert.workers.dev (Cloudflare). De Supabase-sleutels staan als bouwvariabelen in Cloudflare.
 - 13 dec 2026: mailserver wacht tot de Medlabs-adressen werken. Eerst stap 2, daarna krijgt Serdar toegang via een tijdelijke mailroute over Gmail.
 - 13 dec 2026: tijdelijke mailroute via Dianes eigen Gmail-account, met een app-wachtwoord dat alleen in Supabase staat. Dat wachtwoord geeft toegang tot haar hele mailbox; intrekken zodra Brevo werkt. Uitzondering op de regel dat gegevens alleen naar Supabase en de hosting gaan: mailadressen en inlogcodes gaan zo langs Google. Vervalt zodra Brevo met het eigen domein werkt.
+- 16 dec 2026: voorbeeldversies (previews) van werkversies staan uit in Cloudflare. Alleen main komt online; Diane test na het samenvoegen.
 - 13 dec 2026: projecten kunnen een andere naam krijgen. Iedereen kan projecten toevoegen, hernoemen en archiveren; verwijderen kan niemand. Doorlopende thema's zijn niet te archiveren. Lopende projecten hebben elk een eigen naam. De lijst staat op alfabet.
 
 ## Uitgevoerde databasewijzigingen
@@ -53,5 +55,4 @@
 
 ## Open punten bouw
 - Zodra de Medlabs-adressen werken: Gmail-route vervangen door Brevo met DNS-regels op het eigen domein. Daarna het app-wachtwoord "Supabase Done" in Dianes Google-account verwijderen.
-- De bouw van pull request #6 is bij Cloudflare mislukt (na 3 min 20 s). Online staat nog de versie van pull request #5. Het verschil is alleen voortgang.md, en lokaal bouwt de app zonder fouten. Uitzoeken vóór stap 3.
 - Stap 4: de geschiedenis legt ook naamswijzigingen en archiveren van projecten vast (besluit Diane 13 dec 2026). Tot dan zijn naamswijzigingen niet terug te zien.
