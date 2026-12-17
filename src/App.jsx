@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { supabase, configured } from './supabase.js';
-import { ProjectenLijst, ProjectScherm, useProjecten } from './Projecten.jsx';
-import { Invoerbalk, Melding, MijnActies, ProjectActies, isOpen, isTeLaat, useActies, useMelding } from './Acties.jsx';
+import { Beheer, useOpdrachtgevers, useProjecten } from './Projecten.jsx';
+import { AlleActies, Invoerbalk, Melding, ProjectActies, isOpen, isTeLaat, useActies, useMelding } from './Acties.jsx';
+import { OpdrachtgeverScherm, OpdrachtgeversLijst } from './Opdrachtgevers.jsx';
 
 export default function App() {
   const [sessie, setSessie] = useState(undefined);
@@ -82,7 +83,7 @@ function Inloggen() {
     <main className="login">
       <div className="merk">MEDLABS</div>
       <h1>Done</h1>
-      <p className="uitleg">Wie doet wat, per project. Log in met je e-mailadres; je krijgt een inloglink.</p>
+      <p className="uitleg">Je acties per opdrachtgever en project. Log in met je e-mailadres; je krijgt een inloglink.</p>
 
       {!verstuurd && (
         <form className="veld" onSubmit={stuurLink} noValidate>
@@ -150,11 +151,13 @@ function foutTekst(error) {
 }
 
 function Ingelogd({ sessie }) {
-  const [tab, setTab] = useState('mijn');
+  const [tab, setTab] = useState('opdrachtgevers');
+  const [opdrachtgeverId, setOpdrachtgeverId] = useState(null);
   const [projectId, setProjectId] = useState(null);
   const [collega, setCollega] = useState(undefined);
   const [laadFout, setLaadFout] = useState(false);
   const [poging, setPoging] = useState(0);
+  const { opdrachtgevers, laadFout: opdrachtgeverFout, laad: laadOpdrachtgevers } = useOpdrachtgevers();
   const { projecten, laadFout: projectFout, laad: laadProjecten } = useProjecten();
   const { acties, collegas, laadFout: actieFout, laad: laadActies, wijzig, voegToe } = useActies();
   const [melding, toonMelding] = useMelding();
@@ -197,23 +200,49 @@ function Ingelogd({ sessie }) {
   }
 
   const naam = collega.naam || collega.email;
-  const project = projectId && projecten ? projecten.find((p) => p.id === projectId) : null;
-  const lopend = projecten ? projecten.filter((p) => !p.gearchiveerd).length : 0;
   const ik = sessie.user.id;
+  const opdrachtgever = opdrachtgeverId && opdrachtgevers ? opdrachtgevers.find((o) => o.id === opdrachtgeverId) : null;
+  const project = projectId && projecten ? projecten.find((p) => p.id === projectId) : null;
   const openActies = acties ? acties.filter(isOpen) : [];
-  const mijnOpen = openActies.filter((a) => a.trekker === ik).length;
-  const ctx = acties && projecten ? { acties, collegas, projecten, wijzig, voegToe, melding: toonMelding } : null;
+  const lopendeOpdrachtgevers = opdrachtgevers ? opdrachtgevers.filter((o) => !o.gearchiveerd).length : 0;
+  const ctx =
+    acties && projecten && opdrachtgevers
+      ? { acties, collegas, projecten, opdrachtgevers, wijzig, voegToe, melding: toonMelding }
+      : null;
 
-  function telling(id) {
-    const inProject = openActies.filter((a) => a.project_id === id);
-    return { bekend: Boolean(acties), open: inProject.length, laat: inProject.filter(isTeLaat).length };
+  // Tellingen voor een rij: open, te laat en uitgezet, voor een project of
+  // voor alle projecten van een opdrachtgever.
+  function tel(lijst) {
+    return {
+      bekend: Boolean(acties),
+      open: lijst.length,
+      laat: lijst.filter(isTeLaat).length,
+      uitgezet: lijst.filter((a) => a.uitvoerder).length,
+    };
+  }
+  const tellingProject = (id) => tel(openActies.filter((a) => a.project_id === id));
+  const tellingOpdrachtgever = (id) => {
+    const ids = new Set((projecten || []).filter((p) => p.opdrachtgever_id === id).map((p) => p.id));
+    return tel(openActies.filter((a) => ids.has(a.project_id)));
+  };
+
+  function laadAlles() {
+    laadActies();
+    laadProjecten();
+    laadOpdrachtgevers();
   }
 
   function kiesTab(id) {
     setTab(id);
+    setOpdrachtgeverId(null);
+    setProjectId(null);
+    laadAlles();
+  }
+
+  function openOpdrachtgever(id) {
+    setOpdrachtgeverId(id);
     setProjectId(null);
     laadActies();
-    if (id === 'projecten') laadProjecten();
   }
 
   function openProject(id) {
@@ -221,19 +250,16 @@ function Ingelogd({ sessie }) {
     laadActies();
   }
 
-  // Zonder acties of projecten kan Done de lijsten niet tonen.
-  const lijstFout = (actieFout || projectFout) && (
+  function terug() {
+    if (projectId) setProjectId(null);
+    else setOpdrachtgeverId(null);
+  }
+
+  // Zonder acties, projecten of opdrachtgevers kan Done de lijsten niet tonen.
+  const lijstFout = (actieFout || projectFout || opdrachtgeverFout) && (
     <>
-      <p className="leeg">Done kan de acties nu niet ophalen. Controleer je internetverbinding.</p>
-      <button
-        className="knop"
-        onClick={() => {
-          laadActies();
-          laadProjecten();
-        }}
-      >
-        Opnieuw proberen
-      </button>
+      <p className="leeg">Done kan de gegevens nu niet ophalen. Controleer je internetverbinding.</p>
+      <button className="knop" onClick={laadAlles}>Opnieuw proberen</button>
     </>
   );
   const lijst = (inhoudLijst) => lijstFout || (ctx ? inhoudLijst() : <p className="leeg">Even geduld…</p>);
@@ -241,38 +267,81 @@ function Ingelogd({ sessie }) {
   let kop;
   let inhoud;
   if (project) {
-    const soort = project.soort === 'doorlopend' ? 'Doorlopend thema' : 'Tijdelijk project';
+    const soort = project.soort === 'doorlopend' ? 'Onderwerp' : 'Project';
+    const van = opdrachtgevers ? opdrachtgevers.find((o) => o.id === project.opdrachtgever_id) : null;
+    const plek = van ? `${van.naam} · ${soort.toLowerCase()}` : soort;
     kop = {
       titel: project.naam,
-      sub: project.gearchiveerd ? `${soort} · gearchiveerd` : acties ? `${soort} · ${telling(project.id).open} open` : soort,
+      sub: project.gearchiveerd ? `${plek} · gearchiveerd` : acties ? `${plek} · ${tellingProject(project.id).open} open` : plek,
     };
     inhoud = (
-      <ProjectScherm key={project.id} project={project} laad={laadProjecten}>
+      <>
         {lijst(() => <ProjectActies ctx={ctx} project={project} />)}
-      </ProjectScherm>
+        <Beheer
+          key={project.id}
+          tabel="projecten"
+          item={project}
+          laad={laadProjecten}
+          archiveerbaar={project.soort === 'tijdelijk'}
+          archiefUitleg="Het project gaat naar de lijst Gearchiveerd bij de opdrachtgever. Daar kun je het terugzetten. Acties die nog openstaan, blijven zichtbaar bij Alles en Eerst doen."
+        />
+      </>
     );
-  } else if (tab === 'projecten') {
-    kop = { titel: 'Projecten', sub: "Tijdelijke projecten en doorlopende thema's" };
-    inhoud = <ProjectenLijst projecten={projecten} laadFout={projectFout} laad={laadProjecten} open={openProject} telling={telling} />;
-  } else if (tab === 'week') {
-    kop = { titel: 'Weekoverzicht', sub: `Week ${weeknummer(new Date())} · alles wat openstaat, per persoon` };
-    inhoud = <p className="leeg">Het weekoverzicht komt in een volgende versie van Done.</p>;
+  } else if (opdrachtgever) {
+    kop = {
+      titel: opdrachtgever.naam,
+      sub: opdrachtgever.gearchiveerd ? 'Gearchiveerd' : acties ? `${tellingOpdrachtgever(opdrachtgever.id).open} open` : '',
+    };
+    inhoud = lijst(() => (
+      <OpdrachtgeverScherm
+        key={opdrachtgever.id}
+        ctx={ctx}
+        opdrachtgever={opdrachtgever}
+        laadOpdrachtgevers={laadOpdrachtgevers}
+        laadProjecten={laadProjecten}
+        openProject={openProject}
+        telling={tellingProject}
+      />
+    ));
+  } else if (tab === 'alles') {
+    kop = { titel: 'Alles', sub: acties ? `${openActies.length} open, van alle opdrachtgevers` : '' };
+    inhoud = lijst(() => <AlleActies ctx={ctx} />);
+  } else if (tab === 'uitgezet') {
+    kop = { titel: 'Uitgezet', sub: 'Acties die bij iemand anders liggen' };
+    inhoud = (
+      <p className="leeg">
+        Hier komen de acties die je bij iemand anders hebt uitgezet. Dat kan vanaf de volgende versie van Done.
+      </p>
+    );
   } else {
-    kop = { titel: 'Mijn acties', sub: acties ? `${mijnOpen} open` : '' };
-    inhoud = lijst(() => <MijnActies ctx={ctx} ik={ik} />);
+    kop = { titel: 'Opdrachtgevers', sub: opdrachtgevers ? `${lopendeOpdrachtgevers} lopend` : '' };
+    inhoud = lijst(() => (
+      <OpdrachtgeversLijst
+        opdrachtgevers={opdrachtgevers}
+        laad={laadOpdrachtgevers}
+        open={openOpdrachtgever}
+        telling={tellingOpdrachtgever}
+      />
+    ));
   }
 
+  // De invoerbalk staat overal, behalve bij iets wat gearchiveerd is.
+  const invoer =
+    ctx &&
+    !(project && project.gearchiveerd) &&
+    !(opdrachtgever && opdrachtgever.gearchiveerd);
+
   const tabs = [
-    { id: 'mijn', label: 'Mijn acties', telling: acties ? `${mijnOpen} open` : '' },
-    { id: 'projecten', label: 'Projecten', telling: projecten ? `${lopend} totaal` : '' },
-    { id: 'week', label: 'Weekoverzicht', telling: acties ? `${openActies.length} open` : '' },
+    { id: 'opdrachtgevers', label: 'Opdrachtgevers', telling: opdrachtgevers ? `${lopendeOpdrachtgevers} lopend` : '' },
+    { id: 'alles', label: 'Alles', telling: acties ? `${openActies.length} open` : '' },
+    { id: 'uitgezet', label: 'Uitgezet', telling: '' },
   ];
 
   return (
     <>
       <header className="kop">
-        {project && (
-          <button className="terug" aria-label="Terug" onClick={() => setProjectId(null)}>
+        {(project || opdrachtgever) && (
+          <button className="terug" aria-label="Terug" onClick={terug}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M15 18l-6-6 6-6" />
             </svg>
@@ -289,7 +358,7 @@ function Ingelogd({ sessie }) {
       <main className="inhoud">{inhoud}</main>
       <div className="onder">
         <Melding melding={melding} />
-        {ctx && !(project && project.gearchiveerd) && <Invoerbalk ctx={ctx} ik={ik} huidigProject={project} />}
+        {invoer && <Invoerbalk ctx={ctx} ik={ik} huidigProject={project} huidigOpdrachtgever={project ? null : opdrachtgever} />}
       </div>
       <nav className="tabs" aria-label="Schermen">
         {tabs.map((t) => (
@@ -302,12 +371,4 @@ function Ingelogd({ sessie }) {
       </nav>
     </>
   );
-}
-
-function weeknummer(datum) {
-  const d = new Date(Date.UTC(datum.getFullYear(), datum.getMonth(), datum.getDate()));
-  const dag = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dag);
-  const jaarStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  return Math.ceil(((d - jaarStart) / 86400000 + 1) / 7);
 }

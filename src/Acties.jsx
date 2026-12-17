@@ -6,7 +6,9 @@ const VOLGORDE = ['open', 'bezig', 'wacht', 'klaar'];
 const SOORT = { gezamenlijk: 'Gezamenlijk', eigen: 'Eigen' };
 const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
-const VELDEN = 'id, wat, trekker, project_id, status, wacht_op, deadline, soort, urgent, afgerond_op, aangemaakt_op';
+const VELDEN =
+  'id, wat, trekker, project_id, status, wacht_op, deadline, soort, prioriteit, uitvoerder, navraagdatum, afgerond_op, aangemaakt_op';
+const PRIORITEIT = { hoog: 0, midden: 1, laag: 2 };
 const OPSLAAN_FOUT = 'Opslaan lukte niet. Controleer je internetverbinding en probeer het opnieuw.';
 
 // Datums als tekst JJJJ-MM-DD in de tijd van de telefoon, net als de deadline.
@@ -42,19 +44,28 @@ export function isTeLaat(actie) {
   return deadlineSoort(actie) === 'laat';
 }
 
+// Eerst doen: prioriteit hoog, een deadline deze week, of te laat.
+export function isEerstDoen(actie) {
+  if (!isOpen(actie)) return false;
+  return actie.prioriteit === 'hoog' || ['laat', 'week'].includes(deadlineSoort(actie));
+}
+
 function rang(a) {
-  const laat = isTeLaat(a);
-  if (a.urgent && laat) return 0;
-  if (a.urgent) return 1;
-  if (laat) return 2;
+  const d = deadlineSoort(a);
+  if (d === 'laat') return 0;
+  if (d === 'week') return 1;
+  if (a.prioriteit === 'hoog') return 2;
   return 3;
 }
 
-// Urgent en te laat bovenaan, dan urgent, dan te laat, dan op deadline.
+// Eerst te laat, dan deze week, dan hoog, dan de rest. Binnen elke groep
+// hoog voor midden voor laag, dan op deadline (besluit Diane 16 dec 2026).
 export function sorteerActies(lijst) {
   return lijst.slice().sort((x, y) => {
     const r = rang(x) - rang(y);
     if (r) return r;
+    const p = (PRIORITEIT[x.prioriteit] ?? 1) - (PRIORITEIT[y.prioriteit] ?? 1);
+    if (p) return p;
     if (x.deadline && y.deadline && x.deadline !== y.deadline) return x.deadline < y.deadline ? -1 : 1;
     if (x.deadline && !y.deadline) return -1;
     if (!x.deadline && y.deadline) return 1;
@@ -136,10 +147,17 @@ export function naamVan(collegas, id) {
   return c.naam || c.email;
 }
 
+// Opdrachtgever en project van een actie, als tekst: "Medlabs · Jaarplan".
+export function plekVan(ctx, actie) {
+  const project = ctx.projecten.find((p) => p.id === actie.project_id);
+  if (!project) return '';
+  const opdrachtgever = ctx.opdrachtgevers.find((o) => o.id === project.opdrachtgever_id);
+  return opdrachtgever ? `${opdrachtgever.naam} · ${project.naam}` : project.naam;
+}
+
 function ActieKaart({ actie, ctx }) {
-  const { collegas, projecten, wijzig, melding } = ctx;
+  const { collegas, wijzig, melding } = ctx;
   const d = deadlineSoort(actie);
-  const project = projecten.find((p) => p.id === actie.project_id);
   const trekker = naamVan(collegas, actie.trekker);
   const wachtOpties = collegas.filter((c) => c.actief && c.id !== actie.trekker);
 
@@ -178,12 +196,12 @@ function ActieKaart({ actie, ctx }) {
     <article className="actie">
       <div className="actie-boven">
         <h3 className="actie-wat">{actie.wat}</h3>
-        {actie.urgent && (
+        {actie.prioriteit === 'hoog' && isOpen(actie) && (
           <span className="label-urgent">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
               <path d="M5 21V4h11l-2 4 2 4H5" />
             </svg>
-            URGENT
+            HOOG
           </span>
         )}
         {isOpen(actie) && (
@@ -195,7 +213,7 @@ function ActieKaart({ actie, ctx }) {
         )}
       </div>
       <div className="actie-meta">
-        {trekker} · {project ? project.naam : ''}
+        {trekker} · {plekVan(ctx, actie)}
       </div>
       {extra.length > 0 && <div className="actie-extra">{extra.join(' · ')}</div>}
       {actie.status === 'wacht' && !actie.wacht_op && (
@@ -232,11 +250,11 @@ function ActieKaart({ actie, ctx }) {
   );
 }
 
-export function MijnActies({ ctx, ik }) {
+// Alle acties van alle opdrachtgevers: open bovenaan, afgerond eronder.
+export function AlleActies({ ctx }) {
   const [toonAfgerond, setToonAfgerond] = useState(false);
-  const mijn = ctx.acties.filter((a) => a.trekker === ik);
-  const open = sorteerActies(mijn.filter(isOpen));
-  const afgerond = mijn
+  const open = sorteerActies(ctx.acties.filter(isOpen));
+  const afgerond = ctx.acties
     .filter((a) => !isOpen(a))
     .sort((x, y) => {
       const a = x.afgerond_op || '';
@@ -255,7 +273,7 @@ export function MijnActies({ ctx, ik }) {
       {open.map((a) => (
         <ActieKaart key={a.id} actie={a} ctx={ctx} />
       ))}
-      {open.length === 0 && <p className="leeg">Je hebt geen openstaande acties.</p>}
+      {open.length === 0 && <p className="leeg">Er staan geen acties open.</p>}
       {afgerond.length > 0 && (
         <button className="knop-tekst" aria-expanded={toonAfgerond} onClick={() => setToonAfgerond((t) => !t)}>
           {toonAfgerond ? 'Verberg' : 'Toon'} afgeronde acties ({afgerond.length})
@@ -263,13 +281,12 @@ export function MijnActies({ ctx, ik }) {
       )}
       {toonAfgerond &&
         afgerond.map((a) => {
-          const project = ctx.projecten.find((p) => p.id === a.project_id);
           return (
             <div key={a.id} className="afgerond">
               <div className="afgerond-tekst">
                 <div className="afgerond-wat">{a.wat}</div>
                 <div className="afgerond-label">
-                  Klaar{a.afgerond_op ? ` op ${datumKort(isoDag(new Date(a.afgerond_op)))}` : ''} · {project ? project.naam : ''}
+                  Klaar{a.afgerond_op ? ` op ${datumKort(isoDag(new Date(a.afgerond_op)))}` : ''} · {plekVan(ctx, a)}
                 </div>
               </div>
               <button className="knop-terug" onClick={() => terugzetten(a)}>Terugzetten</button>
@@ -291,9 +308,8 @@ export function ProjectActies({ ctx, project }) {
   let lijst = ctx.acties.filter((a) => a.project_id === project.id);
   if (filter !== 'alles') lijst = lijst.filter((a) => a.soort === filter);
 
-  const voorrang = (a) => isOpen(a) && (a.urgent || isTeLaat(a));
-  const groepen = [{ id: 'voorrang', label: 'URGENT OF TE LAAT', items: sorteerActies(lijst.filter(voorrang)) }].concat(
-    VOLGORDE.map((s) => ({ id: s, label: STATUS[s].toUpperCase(), items: sorteerActies(lijst.filter((a) => a.status === s && !voorrang(a))) }))
+  const groepen = [{ id: 'voorrang', label: 'EERST DOEN', items: sorteerActies(lijst.filter(isEerstDoen)) }].concat(
+    VOLGORDE.map((s) => ({ id: s, label: STATUS[s].toUpperCase(), items: sorteerActies(lijst.filter((a) => a.status === s && !isEerstDoen(a))) }))
   );
   const zichtbaar = groepen.filter((g) => g.items.length > 0);
 
@@ -317,7 +333,7 @@ export function ProjectActies({ ctx, project }) {
       {zichtbaar.length === 0 && (
         <p className="leeg">
           {filter === 'alles'
-            ? `Nog geen acties in dit ${project.soort === 'doorlopend' ? 'thema' : 'project'}.`
+            ? `Nog geen acties in dit ${project.soort === 'doorlopend' ? 'onderwerp' : 'project'}.`
             : 'Nog geen acties in deze weergave.'}
         </p>
       )}
@@ -344,8 +360,21 @@ function bewaar(sleutel, waarde) {
   }
 }
 
-export function Invoerbalk({ ctx, ik, huidigProject }) {
-  const lopend = ctx.projecten.filter((p) => !p.gearchiveerd);
+// Projecten waar een nieuwe actie in mag: lopend, bij een lopende opdrachtgever.
+function kiesbaar(ctx, opdrachtgeverId) {
+  return ctx.opdrachtgevers
+    .filter((o) => !o.gearchiveerd && (!opdrachtgeverId || o.id === opdrachtgeverId))
+    .map((o) => ({
+      opdrachtgever: o,
+      projecten: ctx.projecten.filter((p) => p.opdrachtgever_id === o.id && !p.gearchiveerd),
+    }))
+    .filter((g) => g.projecten.length > 0);
+}
+
+export function Invoerbalk({ ctx, ik, huidigProject, huidigOpdrachtgever }) {
+  const opdrachtgeverId = huidigOpdrachtgever ? huidigOpdrachtgever.id : '';
+  const groepen = kiesbaar(ctx, opdrachtgeverId);
+  const lopend = groepen.flatMap((g) => g.projecten);
   const [wat, setWat] = useState('');
   const [soort, setSoort] = useState(() => (bewaard(LAATSTE_SOORT) === 'gezamenlijk' ? 'gezamenlijk' : 'eigen'));
   const [projectId, setProjectId] = useState('');
@@ -355,11 +384,19 @@ export function Invoerbalk({ ctx, ik, huidigProject }) {
   // Project: waar je bent, anders het laatst gebruikte dat nog loopt.
   // Alleen opnieuw kiezen als je van scherm wisselt, niet als de lijst ververst.
   const huidigId = huidigProject ? huidigProject.id : '';
+  // Bij een opdrachtgever: het laatst gebruikte project van die opdrachtgever
+  // (besluit Diane 17 dec 2026).
   useEffect(() => {
-    setProjectId(huidigId || bewaard(LAATSTE_PROJECT) || '');
-  }, [huidigId]);
-  // Is het gekozen project inmiddels gearchiveerd, dan geen keuze tonen.
-  const gekozen = lopend.some((p) => p.id === projectId) ? projectId : '';
+    const laatste = opdrachtgeverId ? bewaard(`${LAATSTE_PROJECT}.${opdrachtgeverId}`) : bewaard(LAATSTE_PROJECT);
+    setProjectId(huidigId || laatste || '');
+  }, [huidigId, opdrachtgeverId]);
+  // Hoort het gekozen project niet (meer) bij de keuze, dan bij een
+  // opdrachtgever het eerste project op alfabet, en anders geen keuze.
+  const gekozen = lopend.some((p) => p.id === projectId)
+    ? projectId
+    : opdrachtgeverId && lopend.length
+      ? lopend[0].id
+      : '';
 
   function wisselSoort() {
     const nieuw = soort === 'eigen' ? 'gezamenlijk' : 'eigen';
@@ -372,7 +409,7 @@ export function Invoerbalk({ ctx, ik, huidigProject }) {
     const tekst = wat.trim();
     if (!tekst || bezig) return;
     if (!gekozen) {
-      ctx.melding('Kies eerst een project.');
+      ctx.melding(lopend.length ? 'Kies eerst een project.' : 'Maak eerst een project of onderwerp aan.');
       return;
     }
     setBezig(true);
@@ -384,14 +421,12 @@ export function Invoerbalk({ ctx, ik, huidigProject }) {
     }
     setWat('');
     bewaar(LAATSTE_PROJECT, gekozen);
+    const van = lopend.find((p) => p.id === gekozen);
+    if (van) bewaar(`${LAATSTE_PROJECT}.${van.opdrachtgever_id}`, gekozen);
     bewaar(LAATSTE_SOORT, soort);
-    const project = lopend.find((p) => p.id === gekozen);
-    ctx.melding(`Toegevoegd aan ${project ? project.naam : 'het project'}`);
+    ctx.melding(`Toegevoegd aan ${plekVan(ctx, actie) || 'het project'}`);
     if (veld.current) veld.current.focus();
   }
-
-  const tijdelijk = lopend.filter((p) => p.soort === 'tijdelijk');
-  const doorlopend = lopend.filter((p) => p.soort === 'doorlopend');
 
   return (
     <form className="invoer" onSubmit={voegToe} noValidate>
@@ -420,16 +455,13 @@ export function Invoerbalk({ ctx, ik, huidigProject }) {
           <span className="vh">Project</span>
           <select value={gekozen} onChange={(e) => setProjectId(e.target.value)}>
             {!gekozen && <option value="">Kies project</option>}
-            <optgroup label="Tijdelijke projecten">
-              {tijdelijk.map((p) => (
-                <option key={p.id} value={p.id}>{p.naam}</option>
-              ))}
-            </optgroup>
-            <optgroup label="Doorlopende thema's">
-              {doorlopend.map((p) => (
-                <option key={p.id} value={p.id}>{p.naam}</option>
-              ))}
-            </optgroup>
+            {groepen.map((g) => (
+              <optgroup key={g.opdrachtgever.id} label={g.opdrachtgever.naam}>
+                {g.projecten.map((p) => (
+                  <option key={p.id} value={p.id}>{p.naam}</option>
+                ))}
+              </optgroup>
+            ))}
           </select>
         </label>
         <span>·</span>
@@ -440,6 +472,11 @@ export function Invoerbalk({ ctx, ik, huidigProject }) {
       </div>
     </form>
   );
+}
+
+// Een lijst kaarten in de vaste volgorde, zoals Eerst doen bij een opdrachtgever.
+export function ActieLijst({ ctx, acties }) {
+  return sorteerActies(acties).map((a) => <ActieKaart key={a.id} actie={a} ctx={ctx} />);
 }
 
 // Een melding onderin, vijf seconden, eventueel met "Ongedaan maken".

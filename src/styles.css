@@ -216,3 +216,7 @@ button, input, select { font-family: inherit; }
   flex: 0 1 auto; height: 44px; border: 0; background: transparent; padding: 0 2px; font-size: 16px; font-weight: 600;
   color: var(--tekst); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
+
+/* Opdrachtgevers */
+.uitleg-klein { margin: 0; font-size: 15px; line-height: 1.45; color: var(--tekst-zacht); }
+.beheer-ruim { margin-top: 16px; }
